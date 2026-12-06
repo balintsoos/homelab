@@ -1,4 +1,23 @@
+# Repository instructions
+
+These instructions apply throughout this repository.
+
 Self-hosted Docker Compose stack for media automation, smart home, and infrastructure services. The stack lives in a small root `compose.yaml` that uses Compose's `include:` directive to pull in per-profile module files under `compose/` (`media.yaml`, `network.yaml`, `vpn.yaml`, `monitoring.yaml`, `iot.yaml`). Pre-built images are used throughout and environment variables are sourced from `.env`. See `README.md` for architecture details (networks, profiles, port binding, data layout) and `IDEAS.md` for the enhancement backlog.
+
+## Validation
+
+- Run commands from the repository root.
+- Before validating a fresh checkout, run `make copy-env` to create `.env` without overwriting an existing file.
+- After changing Compose configuration, run `make lint`. This requires Docker Compose; style linting also requires `npx`.
+- Report any checks you could not run and why.
+
+## Operational safety
+
+- Do not start, stop, or recreate services unless explicitly requested.
+- Do not run backup or restore operations unless explicitly requested.
+- Do not modify runtime files under `appdata/`, `data/`, or `backups/` as part of source changes.
+- Never expose secrets from `.env` or runtime configuration in output.
+- Use `docker compose config -q` for validation to avoid printing interpolated secrets.
 
 ## Conventions
 
@@ -22,6 +41,9 @@ Self-hosted Docker Compose stack for media automation, smart home, and infrastru
 1. Add the service to the matching `compose/<profile>.yaml` module (or create a new module file and register it in the root `compose.yaml`'s `include:` list). Use the template below.
 2. Add any new secrets/config variables to `env.template` with a commented section and setup instructions.
 3. Add the `appdata/` subdirectory to the `setup-dirs` target in `Makefile`.
+4. Add any required initial configuration templates under `defaults/` so `make setup` can copy them non-destructively.
+5. Update the service and profile tables in `README.md`, along with any relevant setup or architecture documentation.
+6. Run `make lint` as described in the validation section above.
 
 ## New service template
 
